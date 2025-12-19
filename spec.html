@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Spec A — Document Sorting, Ingestion & Verification Platform</title>
+    <style>
+      :root {
+        --bg: #0b0f14;
+        --card: #111823;
+        --text: #e7eef7;
+        --muted: #a9b7c9;
+        --line: #233145;
+        --accent: #67b7ff;
+        --accent2: #7ef0c6;
+        --warn: #ffd166;
+        --bad: #ff5c77;
+        --good: #4ade80;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto,
+          Arial, "Helvetica Neue", Helvetica, "Noto Sans", "Apple Color Emoji",
+          "Segoe UI Emoji";
+        background: linear-gradient(180deg, #070a0f 0%, var(--bg) 100%);
+        color: var(--text);
+        line-height: 1.5;
+      }
+      header {
+        padding: 28px 18px 18px;
+        border-bottom: 1px solid var(--line);
+        background: rgba(17, 24, 35, 0.7);
+        backdrop-filter: blur(10px);
+        position: sticky;
+        top: 0;
+        z-index: 5;
+      }
+      .wrap {
+        max-width: 1050px;
+        margin: 0 auto;
+        padding: 0 18px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 22px;
+        font-weight: 700;
+      }
+      .subtitle {
+        margin: 6px 0 0;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .badge {
+        display: inline-block;
+        font-size: 12px;
+        padding: 4px 10px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        color: var(--muted);
+        margin-top: 10px;
+      }
+      nav {
+        margin-top: 14px;
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      nav a {
+        color: var(--text);
+        text-decoration: none;
+        font-size: 12px;
+        padding: 6px 10px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: rgba(11, 15, 20, 0.6);
+      }
+      nav a:hover {
+        border-color: rgba(103, 183, 255, 0.7);
+      }
+      main {
+        padding: 22px 0 60px;
+      }
+      section {
+        background: rgba(17, 24, 35, 0.55);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 18px;
+        margin: 14px 0;
+        scroll-margin-top: 240px; /* Offset for fixed header when jumping to anchors */
+      }
+      h2 {
+        margin: 0 0 10px;
+        font-size: 18px;
+      }
+      h3 {
+        margin: 16px 0 8px;
+        font-size: 14px;
+        color: var(--accent);
+      }
+      p {
+        margin: 10px 0;
+        color: var(--text);
+      }
+      ul {
+        margin: 10px 0 10px 18px;
+      }
+      li {
+        margin: 6px 0;
+        color: var(--text);
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .callout {
+        border-left: 4px solid var(--accent);
+        background: rgba(103, 183, 255, 0.08);
+        padding: 10px 12px;
+        border-radius: 10px;
+        margin: 12px 0;
+        color: var(--text);
+      }
+      .callout strong {
+        color: var(--accent);
+      }
+      .req {
+        display: inline-block;
+        font-size: 12px;
+        padding: 2px 8px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: rgba(126, 240, 198, 0.08);
+        color: var(--accent2);
+        margin-left: 8px;
+        vertical-align: middle;
+      }
+      table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        margin: 10px 0;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--line);
+        font-size: 13px;
+        vertical-align: top;
+      }
+      th {
+        background: rgba(35, 49, 69, 0.35);
+        color: var(--text);
+        font-weight: 650;
+      }
+      tr:last-child td {
+        border-bottom: none;
+      }
+      code,
+      pre {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+          "Liberation Mono", "Courier New", monospace;
+        font-size: 12px;
+      }
+      pre {
+        background: #0a0f17;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 12px;
+        overflow: auto;
+        margin: 10px 0;
+        color: #d6e5ff;
+      }
+      .status {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin: 10px 0 0;
+      }
+      .pill {
+        font-size: 12px;
+        padding: 6px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: rgba(11, 15, 20, 0.6);
+      }
+      .pill.good {
+        color: var(--good);
+      }
+      .pill.warn {
+        color: var(--warn);
+      }
+      .pill.bad {
+        color: var(--bad);
+      }
+      footer {
+        color: var(--muted);
+        font-size: 12px;
+        padding: 18px 0 30px;
+      }
+      .two-col {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      @media (min-width: 900px) {
+        .two-col {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      .small {
+        font-size: 12px;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+
+  <body>
+    <header>
+      <div class="wrap">
+        <nav style="margin-bottom: 14px; font-size: 12px">
+          <a href="index.html" style="color: #67b7ff; text-decoration: none"
+            >← Back to Overview</a
+          >
+        </nav>
+        <h1>Document Sorting, Ingestion & Verification Platform Spec</h1>
+        <div class="subtitle">
+          Specification for an external document ingestion, classification,
+          validation, and exception-handling platform.
+        </div>
+        <div class="badge">
+          System of record: <strong>Zoho CRM / Zoho Creator</strong> (this
+          platform is a specialist subsystem)
+        </div>
+
+        <nav aria-label="Table of contents">
+          <a href="#purpose">1. Purpose</a>
+          <a href="#use-cases">2. Core Use Cases</a>
+          <a href="#ingestion">3. Ingestion</a>
+          <a href="#classification">4. Classification & Extraction</a>
+          <a href="#rules">5. Validation Rules</a>
+          <a href="#exceptions">6. Exception Management</a>
+          <a href="#integration">7. Integration</a>
+          <a href="#security">8. Security & Compliance</a>
+          <a href="#nonfunctional">9. Non-Functional</a>
+          <a href="#exclusions">10. Exclusions</a>
+          <a href="#acceptance">Acceptance Criteria</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section id="purpose">
+        <h2>1. Purpose <span class="req">Mandatory</span></h2>
+        <p>
+          Provide a platform that supports
+          <strong>high-volume, low-quality, multi-source documents</strong> and
+          integrates with <strong>Zoho CRM / Zoho Creator</strong> as the system
+          of record. The platform must reduce human intervention, surface
+          exceptions, and enforce governance gates before downstream workflow
+          stages may proceed.
+        </p>
+        <div class="callout">
+          <strong>Key principle:</strong> This platform performs document
+          intelligence and status reporting; it does not own workflow state.
+          <br /><span class="muted"
+            >Zoho remains the system of record for entities, stages, and
+            governance.</span
+          >
+        </div>
+      </section>
+
+      <section id="use-cases">
+        <h2>2. Core Use Cases</h2>
+
+        <h3>2.1 Bulk learner document ingestion</h3>
+        <p>
+          <strong>Scenario 1: Paper scanning of unsorted documents</strong>
+        </p>
+        <p>
+          A new client with 4,000 learners has physical paper documents stored
+          in filing cabinets, boxes, or folders—completely unsorted and mixed
+          together (potentially 24,000+ pages across ID documents, bank
+          statements, CVs, qualifications, contracts, proof of residence).
+        </p>
+        <ul>
+          <li>
+            <strong>On-site scanning service:</strong> A scanning resource
+            visits the client site with mobile scanning equipment, scans all
+            documents in bulk without requiring any pre-organization, and
+            uploads the digitized batch to the platform. The client's only
+            responsibility is pointing the scanner to where documents are stored
+            (e.g., "these three filing cabinets" or "this box of mixed papers").
+          </li>
+          <li>
+            <strong>Bulk processing capability:</strong> The platform accepts
+            large mixed PDFs containing hundreds or thousands of pages from
+            multiple learners, automatically separating documents by person,
+            classifying document types (ID, bank statement, CV, qualification,
+            contract, proof of residence), and extracting key fields (full legal
+            name, ID number, date of birth, bank account number) to create
+            learner profiles automatically.
+          </li>
+          <li>
+            <strong>Profile creation from extraction:</strong> When an ID
+            document is successfully extracted, a profile is created immediately
+            with the extracted legal name and ID number, eliminating the need
+            for manual spreadsheet data entry. The system uses the ID number as
+            the primary key for matching subsequent documents to the correct
+            learner profile.
+          </li>
+          <li>
+            <strong>Exception routing:</strong> Documents that cannot be
+            automatically classified, extracted, or matched to a profile are
+            routed to a human review queue with confidence scores, extraction
+            failures, and suggested corrective actions.
+          </li>
+        </ul>
+
+        <p>
+          <strong>Scenario 2: Upload of digital files (unsorted)</strong>
+        </p>
+        <p>
+          A client has digital copies of learner documents (scanned PDFs,
+          images) stored in an unstructured manner—single folder with all
+          documents mixed together, or multiple folders without clear
+          organization by learner or document type.
+        </p>
+        <ul>
+          <li>
+            <strong>Bulk folder upload:</strong> Client uploads a ZIP file,
+            Google Drive folder, SharePoint directory, or similar containing all
+            digital documents without any pre-sorting. The platform accepts the
+            entire folder structure and processes all files within it.
+          </li>
+          <li>
+            <strong>Automatic organization:</strong> The platform processes all
+            files in the upload, identifies which documents belong to which
+            learner (using ID numbers, names, and other extracted identifiers),
+            classifies document types, and organizes them into structured
+            learner profiles—transforming chaos into order without requiring
+            client-side organization effort.
+          </li>
+          <li>
+            <strong>Multi-format support:</strong> Handles mixed file types
+            (PDF, JPEG, PNG, TIFF) and multi-page documents. Supports both
+            single-page and multi-page files that may contain multiple documents
+            per file.
+          </li>
+          <li>
+            <strong>Duplicate detection:</strong> When the same document appears
+            multiple times in the upload, the system detects duplicates and
+            retains only the highest quality version, flagging duplicates for
+            review if quality is similar.
+          </li>
+        </ul>
+
+        <p>
+          <strong>Scenario 3: Upload of digital files (sorted)</strong>
+        </p>
+        <p>
+          A client has digital documents already organized in a structured
+          format—for example, folders per learner, or files named with learner
+          IDs, or documents extracted from an LMS/HR system with metadata.
+        </p>
+        <ul>
+          <li>
+            <strong>Leverage existing structure:</strong> The platform detects
+            and utilizes existing organizational structure (folder hierarchies,
+            file naming conventions, embedded metadata) to accelerate processing
+            and improve accuracy. Structured uploads can bypass some
+            classification steps when the organization pattern is recognized.
+          </li>
+          <li>
+            <strong>Metadata extraction:</strong> When documents include
+            metadata (learner IDs, names, document types in folder names or file
+            properties), the platform uses this information to pre-populate
+            profiles and validate extracted data against the metadata for
+            consistency checking.
+          </li>
+          <li>
+            <strong>Flexible structure recognition:</strong> Supports common
+            organizational patterns (e.g., "Learner_12345/ID.pdf",
+            "Documents/John_Doe_BankStatement.pdf", or structured CSV with
+            document paths and learner identifiers) without requiring rigid
+            formatting, allowing clients to use their existing organizational
+            systems.
+          </li>
+          <li>
+            <strong>Validation and gap analysis:</strong> After processing, the
+            platform compares what was uploaded against what should exist based
+            on the structure (e.g., if a learner folder exists, all required
+            document types should be present), generating exception reports for
+            missing documents that need to be collected.
+          </li>
+        </ul>
+
+        <h3>2.3 Individual learner document submission</h3>
+        <p>
+          <strong>Scenario:</strong> A learner needs to submit documents
+          directly (mobile-first experience).
+        </p>
+        <ul>
+          <li>
+            <strong>Mobile capture:</strong> Learner opens app/web portal,
+            camera automatically activates, captures document with real-time
+            legibility checks. System guides them to capture all required
+            document types.
+          </li>
+          <li>
+            <strong>Immediate feedback:</strong> System validates legibility,
+            detects ID number format (13 digits for South African IDs), and
+            provides instant feedback if document needs to be re-captured.
+          </li>
+          <li>
+            <strong>WhatsApp integration:</strong> Alternative flow where
+            learners can send documents via WhatsApp Business API. System
+            extracts documents from messages, processes them, and responds with
+            confirmation or requests for missing documents.
+          </li>
+          <li>
+            <strong>Guided workflow:</strong> System presents learner with a
+            checklist of required documents, shows what's been received, and
+            highlights what's still missing.
+          </li>
+        </ul>
+
+        <h3>2.4 Missing document requests</h3>
+        <p>
+          <strong>Scenario:</strong> After initial ingestion, some learners are
+          missing required documents (e.g., current bank statement, proof of
+          residence, updated contract).
+        </p>
+        <ul>
+          <li>
+            <strong>Proactive communication:</strong> System generates
+            personalized requests via WhatsApp/SMS/email specifying exactly
+            which document is needed and why.
+          </li>
+          <li>
+            <strong>Trusted sender:</strong> Messages come from a verified
+            WhatsApp Business account or are pre-announced by the client's
+            project manager to establish trust.
+          </li>
+          <li>
+            <strong>Two-way communication:</strong> Learners can respond via
+            WhatsApp to ask questions or submit documents directly through the
+            chat interface.
+          </li>
+          <li>
+            <strong>Automated follow-up:</strong> System tracks request sent
+            date, implements SLA-based escalation (e.g., reminder after 3 days,
+            manager notification after 7 days).
+          </li>
+        </ul>
+
+        <h3>2.5 Bank account verification</h3>
+        <p>
+          <strong>Scenario:</strong> During onboarding, the client provides bank
+          upload files showing actual payments made to learners. These must be
+          matched to bank statements submitted by learners to verify account
+          numbers and prevent payment errors.
+        </p>
+        <ul>
+          <li>
+            <strong>Account number matching:</strong> System extracts bank
+            account numbers from learner-submitted bank statements and matches
+            them against bank upload files provided by the client.
+          </li>
+          <li>
+            <strong>Risk-based verification:</strong> Bank account numbers
+            receive mandatory double-verification due to high risk of payment
+            errors. Mismatches trigger immediate exception flags.
+          </li>
+          <li>
+            <strong>Name reconciliation:</strong> When account numbers match but
+            names differ (due to formatting or legal vs. common name), system
+            flags for review rather than auto-rejecting.
+          </li>
+        </ul>
+
+        <h3>2.6 Ongoing compliance monitoring</h3>
+        <p>
+          <strong>Scenario:</strong> Monthly payroll processing requires
+          verification that all active learners have current, valid documents.
+        </p>
+        <ul>
+          <li>
+            <strong>Monthly payroll delta:</strong> Client provides updated bank
+            upload files showing current active learners. System compares
+            against document repository to identify who's missing required
+            documents.
+          </li>
+          <li>
+            <strong>Expiration detection:</strong> System tracks document expiry
+            dates (ID expiry, contract end dates) and flags learners approaching
+            or past expiration dates.
+          </li>
+          <li>
+            <strong>Exception reporting:</strong> System generates per-company
+            exception summaries showing: number of people missing documents,
+            count of missing documents by type, and prioritized lists for
+            follow-up.
+          </li>
+          <li>
+            <strong>Automated notifications:</strong> System triggers
+            communications to learners with expired or missing documents, with
+            clear instructions on what's needed and deadlines.
+          </li>
+        </ul>
+      </section>
+
+      <section id="ingestion">
+        <h2>3. Ingestion Requirements <span class="req">Mandatory</span></h2>
+        <p class="muted">
+          The platform must support all ingestion modes below.
+        </p>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 24%">Mode</th>
+              <th>Requirement</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Bulk scan</td>
+              <td>
+                Mixed, unordered PDFs (hundreds to thousands of pages),
+                including multi-person bundles
+              </td>
+            </tr>
+            <tr>
+              <td>Folder ingest</td>
+              <td>
+                ZIP / Drive / SharePoint folder drops; continuous ingestion
+                supported
+              </td>
+            </tr>
+            <tr>
+              <td>Individual upload</td>
+              <td>
+                Mobile camera upload (learner-driven), low-friction, guided
+                capture
+              </td>
+            </tr>
+            <tr>
+              <td>API ingest</td>
+              <td>Programmatic push from Zoho / LMS / other systems</td>
+            </tr>
+            <tr>
+              <td>Assisted ingest</td>
+              <td>Admin uploads on behalf of client / facilitators</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>3.1 Ingestion metadata</h3>
+        <ul>
+          <li>
+            Every ingestion event must be tagged with: source, timestamp,
+            uploader identity, and batch ID.
+          </li>
+          <li>
+            Documents must be linkable to Zoho entity IDs (Company, Person) when
+            known, otherwise routed to a triage queue.
+          </li>
+        </ul>
+      </section>
+
+      <section id="classification">
+        <h2>
+          4. Document Classification & Extraction
+          <span class="req">Mandatory</span>
+        </h2>
+
+        <h3>4.1 Document type detection</h3>
+        <ul>
+          <li>
+            Automatic document type detection (e.g., ID, bank statement,
+            contract, CV, qualifications)
+          </li>
+          <li>Confidence scoring per document type</li>
+          <li>Human review queue for low-confidence classifications</li>
+        </ul>
+
+        <h3>4.2 OCR + field extraction (minimum)</h3>
+        <ul>
+          <li>Full legal name</li>
+          <li>ID number</li>
+          <li>Date of birth (derived if possible)</li>
+        </ul>
+
+        <div class="callout">
+          <strong>Key rule:</strong> Extracted data must be treated as
+          authoritative over manually typed data.
+        </div>
+
+        <h3>4.3 Outputs</h3>
+        <ul>
+          <li>Extracted fields + confidence scores</li>
+          <li>Document preview / thumbnail</li>
+          <li>Classification rationale (optional but preferred)</li>
+        </ul>
+      </section>
+
+      <section id="rules">
+        <h2>5. Validation Rules Engine <span class="req">Mandatory</span></h2>
+
+        <p>
+          The platform must provide a configurable validation engine supporting
+          at least:
+        </p>
+        <ul>
+          <li>Mandatory vs optional documents</li>
+          <li>
+            Cross-document consistency checks (name mismatch, ID mismatch)
+          </li>
+          <li>Age thresholds</li>
+          <li>Duplicate detection</li>
+          <li>Per-program document requirements</li>
+        </ul>
+
+        <h3>5.1 Validation outcomes</h3>
+        <div class="status">
+          <div class="pill good">✅ Accepted</div>
+          <div class="pill warn">⚠️ Accepted with warning</div>
+          <div class="pill bad">❌ Rejected (reason required)</div>
+        </div>
+
+        <h3>5.2 Rejection reasons</h3>
+        <ul>
+          <li>Unreadable / low confidence</li>
+          <li>Wrong document type</li>
+          <li>Mismatch with identity (name/ID)</li>
+          <li>Expired (where applicable)</li>
+          <li>Duplicate / superseded</li>
+        </ul>
+      </section>
+
+      <section id="exceptions">
+        <h2>6. Exception Management <span class="req">Mandatory</span></h2>
+        <p>The platform must automatically generate and maintain:</p>
+        <ul>
+          <li>Per-person missing document lists</li>
+          <li>Per-company exception summaries</li>
+        </ul>
+
+        <h3>6.1 Notifications</h3>
+        <p>
+          Notifications are triggered from Zoho based on exception data received
+          from the document platform. The platform must provide configurable
+          webhooks that Zoho can call to trigger notifications (email / WhatsApp
+          / LMS webhook) when exceptions are detected or resolved.
+        </p>
+        <div class="callout">
+          <strong>Important:</strong> Zoho owns notification triggers and
+          workflow stage changes. The document platform provides webhook
+          endpoints that Zoho configures and calls.
+        </div>
+      </section>
+
+      <section id="integration">
+        <h2>7. Integration Requirements <span class="req">Mandatory</span></h2>
+
+        <h3>7.1 Integration model</h3>
+        <p>
+          Integration must be bidirectional and support webhooks and/or APIs.
+          Updates must be idempotent (safe to retry) and include correlation
+          keys.
+        </p>
+
+        <h3>7.2 Inbound from Zoho (into document platform)</h3>
+        <ul>
+          <li>Company ID</li>
+          <li>Person ID</li>
+          <li>Required document matrix (per program / role / stage)</li>
+          <li>Current lifecycle stage (for context, not ownership)</li>
+        </ul>
+
+        <h3>7.3 Outbound to Zoho (from document platform)</h3>
+        <ul>
+          <li>Document status (per type, per person)</li>
+          <li>Extracted metadata (name, ID, DOB, etc.)</li>
+          <li>Exception flags / missing document lists</li>
+          <li>Completion signals (gate satisfied)</li>
+        </ul>
+
+        <div class="callout">
+          <strong>System boundary:</strong> This platform is a specialist
+          subsystem. <strong>Zoho remains the system of record.</strong>
+        </div>
+
+        <h3>7.4 Reference integration contract (example payloads)</h3>
+        <p class="small">
+          These are illustrative only. Vendor to propose their canonical schema
+          and endpoints.
+        </p>
+
+        <pre>
+{
+  "eventType": "DocumentStatusUpdated",
+  "companyId": "ZCRM_COMP_00123",
+  "personId": "ZCREATOR_PERSON_04567",
+  "documentType": "ID_DOCUMENT",
+  "status": "ACCEPTED",
+  "confidence": 0.94,
+  "extracted": {
+    "fullName": "Jane Example",
+    "idNumber": "8001015009087",
+    "dateOfBirth": "1980-01-01"
+  },
+  "batchId": "BATCH_2025_12_19_0007",
+  "timestamp": "2025-12-19T10:15:22+02:00"
+}</pre
+        >
+
+        <pre>
+{
+  "eventType": "ExceptionSummaryUpdated",
+  "companyId": "ZCRM_COMP_00123",
+  "summary": {
+    "peopleMissingDocuments": 128,
+    "documentsMissingTotal": 312,
+    "topMissingTypes": ["BANK_STATEMENT", "PROOF_OF_ADDRESS", "QUALIFICATION"]
+  },
+  "timestamp": "2025-12-19T10:21:09+02:00"
+}</pre
+        >
+      </section>
+
+      <section id="security">
+        <h2>8. Security & Compliance <span class="req">Mandatory</span></h2>
+        <ul>
+          <li>Role-based access control</li>
+          <li>Encrypted storage at rest and in transit</li>
+          <li>Full audit trail of uploads, access, changes, and decisions</li>
+          <li>No plaintext credential storage</li>
+          <li>
+            Explicit consent / NDA acknowledgment tracking (with evidence)
+          </li>
+        </ul>
+
+        <h3>8.1 Data minimisation</h3>
+        <ul>
+          <li>Store only what is necessary for verification and compliance</li>
+          <li>Support retention policies and defensible deletion</li>
+        </ul>
+      </section>
+
+      <section id="nonfunctional">
+        <h2>
+          9. Non-Functional Requirements <span class="req">Mandatory</span>
+        </h2>
+        <ul>
+          <li>Designed for thousands of individuals per client</li>
+          <li>Asynchronous processing for large batches</li>
+          <li>Clear SLAs for OCR + validation turnaround</li>
+          <li>
+            Vendor must disclose AI/OCR stack used and where data is processed
+          </li>
+          <li>
+            Operational monitoring: queue depth, failure rates, processing times
+          </li>
+        </ul>
+      </section>
+
+      <section id="exclusions">
+        <h2>10. Explicit Exclusions</h2>
+        <ul>
+          <li>No CRM ownership</li>
+          <li>No financial system of record</li>
+          <li>No payroll execution</li>
+        </ul>
+      </section>
+
+      <section id="acceptance">
+        <h2>Acceptance Criteria (Vendor Must Demonstrate)</h2>
+        <ol>
+          <li>
+            <strong>Bulk ingest demo:</strong> Ingest a mixed PDF batch and
+            correctly classify documents into types with confidence scores.
+          </li>
+          <li>
+            <strong>Extraction demo:</strong> Extract name + ID + DOB from
+            identity documents; show confidence and review queue for failures.
+          </li>
+          <li>
+            <strong>Validation demo:</strong> Enforce mandatory documents and
+            detect mismatches/duplicates; produce explicit rejection reasons.
+          </li>
+          <li>
+            <strong>Exception demo:</strong> Generate per-person missing
+            document lists and a per-company exception summary.
+          </li>
+          <li>
+            <strong>Zoho integration demo:</strong> Post document status +
+            extracted metadata to Zoho endpoints (or webhook receiver) with
+            idempotency.
+          </li>
+          <li>
+            <strong>Security demo:</strong> Show RBAC, encryption approach, and
+            audit log for a sample case end-to-end.
+          </li>
+        </ol>
+        <p class="muted">
+          Vendor should provide a proposed implementation plan, integration
+          approach, and commercial model aligned to scaling usage.
+        </p>
+      </section>
+
+      <footer>
+        <div>
+          <strong>Cross-reference:</strong> This platform must integrate with
+          the Zoho implementation spec (SPEC B) and respect Zoho stage gating.
+        </div>
+        <div class="small">
+          Document platform = ingestion/intelligence. Zoho =
+          governance/orchestration/system of record.
+        </div>
+      </footer>
+    </main>
+  </body>
+</html>

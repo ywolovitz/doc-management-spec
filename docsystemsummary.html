@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Document Platform – One-Page Vendor Summary</title>
+    <style>
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial,
+          sans-serif;
+        background: #0b0f14;
+        color: #e7eef7;
+        line-height: 1.55;
+      }
+      .wrap {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 40px 24px;
+      }
+      h1 {
+        font-size: 24px;
+        margin: 0 0 10px;
+      }
+      h2 {
+        font-size: 16px;
+        margin: 28px 0 8px;
+        color: #67b7ff;
+      }
+      p {
+        margin: 8px 0;
+      }
+      ul {
+        margin: 8px 0 8px 18px;
+      }
+      li {
+        margin: 6px 0;
+      }
+      .box {
+        background: rgba(17, 24, 35, 0.7);
+        border: 1px solid #233145;
+        border-radius: 12px;
+        padding: 16px;
+        margin: 16px 0;
+      }
+      .highlight {
+        color: #7ef0c6;
+        font-weight: 600;
+      }
+      .muted {
+        color: #a9b7c9;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="wrap">
+      <nav style="margin-bottom: 32px; font-size: 14px">
+        <a href="index.html" style="color: #67b7ff; text-decoration: none"
+          >← Back to Overview</a
+        >
+      </nav>
+      <h1>External Document Platform – Vendor Overview</h1>
+      <p class="muted">
+        This is a summary of what we are trying to achieve and how your platform
+        will be evaluated. Full technical specifications follow separately.
+      </p>
+
+      <div class="box">
+        <p>
+          <span class="highlight">In one sentence:</span><br />
+          We are looking for a document platform that can turn large volumes of
+          messy, unstructured documents into reliable, structured compliance
+          outcomes — while integrating cleanly with Zoho as the system of
+          record.
+        </p>
+      </div>
+
+      <h2>The problem we are solving</h2>
+      <p>
+        Our clients often have thousands of individuals (e.g. learners,
+        beneficiaries, contractors) whose documents exist in a highly
+        unstructured form:
+      </p>
+      <ul>
+        <li>Paper documents in filing cabinets or boxes</li>
+        <li>Large mixed PDF scans with no order</li>
+        <li>Digital folders with inconsistent naming</li>
+        <li>Individuals submitting documents ad hoc via mobile or WhatsApp</li>
+      </ul>
+      <p>
+        Manual sorting, chasing, and verification does not scale and creates
+        compliance risk.
+      </p>
+
+      <h2>What the platform must do well</h2>
+      <ul>
+        <li>
+          Ingest large volumes of mixed documents with minimal preparation
+        </li>
+        <li>Automatically classify documents and extract key identity data</li>
+        <li>Group documents correctly by individual</li>
+        <li>Detect missing, invalid, duplicate, or conflicting documents</li>
+        <li>Surface clear exceptions that humans can resolve</li>
+      </ul>
+
+      <h2>What the platform must NOT do</h2>
+      <ul>
+        <li>Act as a CRM or master workflow system</li>
+        <li>Silently override missing or failed checks</li>
+        <li>Own business stages or approvals</li>
+        <li>Become a financial or payroll system</li>
+      </ul>
+
+      <h2>How this fits into the wider system</h2>
+      <p>
+        <strong>Zoho CRM and Zoho Creator</strong> are the system of record.
+        They own:
+      </p>
+      <ul>
+        <li>Companies and individuals</li>
+        <li>Lifecycle stages (e.g. onboarding, vetting, active)</li>
+        <li>Rules about what is required at each stage</li>
+        <li>Approvals and overrides</li>
+      </ul>
+
+      <p>
+        Your platform provides <strong>document intelligence</strong> only:
+        ingestion, classification, extraction, validation, and exception
+        signals.
+      </p>
+
+      <div class="box">
+        <p>
+          <span class="highlight">Simple rule:</span><br />
+          Your system tells Zoho <em>what is true</em> about documents.<br />
+          Zoho decides <em>what is allowed to happen next</em>.
+        </p>
+      </div>
+
+      <h2>How vendors will be assessed</h2>
+      <p>
+        We are less interested in feature lists and more interested in
+        demonstrated capability.
+      </p>
+      <ul>
+        <li>Can you handle real-world messy inputs at scale?</li>
+        <li>Can you show clear exception handling, not just “happy paths”?</li>
+        <li>Can you integrate cleanly without owning the workflow?</li>
+        <li>Can you explain failure modes and recovery?</li>
+      </ul>
+
+      <h2>What we expect from you</h2>
+      <ul>
+        <li>
+          A clear explanation of how your platform handles these scenarios
+        </li>
+        <li>Honest boundaries of what you do and do not cover</li>
+        <li>A proposed integration approach with Zoho</li>
+        <li>Evidence that your solution works at scale</li>
+      </ul>
+
+      <p class="muted">
+        If this summary does not align with how your platform works, it is
+        better to identify that early.
+      </p>
+    </div>
+  </body>
+</html>
