@@ -1,11 +1,11 @@
-# LulaWorx Document Platform Specifications
+# LulaWorx Zoho Implementation Specifications
 
-This repository contains the specifications for the LulaWorx document ingestion, classification, validation, and exception-handling platform.
+This repository contains the specifications for the LulaWorx Zoho CRM and Zoho Creator implementation.
 
 ## Documentation
 
-- **[Vendor Summary](docsystemsummary.html)** - One-page overview for vendors
-- **[Full Specification](spec.html)** - Complete technical specification
+- **[Consultant Summary](zoho-summary.html)** - One-page overview for consultants
+- **[Full Specification](zoho-spec.html)** - Complete technical specification
 
 ## GitHub Pages
 
@@ -14,6 +14,6 @@ This site is configured for GitHub Pages. The main entry point is `index.html`, 
 ## System Architecture
 
 - **System of Record:** Zoho CRM / Zoho Creator
-- **Document Platform:** Ingestion/intelligence subsystem
-- **Zoho:** Governance/orchestration/system of record
+- **Role:** Orchestration and governance layer
+- **Integration:** Consumes results from external document platform
 
